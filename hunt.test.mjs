@@ -1,0 +1,37 @@
+import {chromium} from 'playwright'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl']})
+try{
+ const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.setDefaultTimeout(4500)
+ await p.goto(pathToFileURL('index.html').href)
+ await p.waitForSelector('#enterClub:enabled')
+ await p.waitForSelector('#strike')
+ assert.equal(await p.locator('#splash canvas').count(),1)
+ await p.waitForSelector('#strike',{state:'hidden'})
+ assert.equal(await p.isVisible('#splash'),false)
+ assert.equal(await p.locator('#duelStage').count(),0)
+ await p.click('#warmup')
+ assert.equal(await p.isVisible('#strike'),false)
+ await p.tap('.jump.prize')
+ await p.setViewportSize({width:1200,height:780})
+ await p.locator('.jump.prize').first().press('Enter')
+ await p.locator('.jump.prize').first().press('Space')
+ assert.match(await p.innerText('#huntTip'),/Perfect run/)
+ await p.click('#huntTip button')
+ assert.match(await p.innerText('#huntScore'),/0 \/ 3/)
+ await p.click('#enterClub')
+ await p.click('#warmup')
+ await p.keyboard.press('Escape')
+ await p.waitForSelector('#splash',{state:'hidden'})
+ await p.reload()
+ await p.waitForSelector('#splash',{state:'hidden',timeout:9500})
+ await p.goto(pathToFileURL('index.html').href+'#moves=e2e4')
+ await p.waitForSelector('#arena')
+ assert.equal(await p.isVisible('#splash'),false)
+ assert.deepEqual(errors,[])
+ console.log('Knight hunt passed')
+}finally{await browser.close()}

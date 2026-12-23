@@ -1,211 +1,107 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chess Game - Python Web Edition</title>
-    <link rel="stylesheet" href="chess_style.css">
-</head>
-<body>
-    <div class="container">
-        <header class="game-header">
-            <h1>♔ Python Chess Game ♚</h1>
-            <p class="subtitle">Click on a piece, then click where you want to move it</p>
-            <div class="player-info-header">
-                <div class="player-badge white-player">
-                    <span class="player-icon">⚪</span>
-                    <span id="white-player-name">White Player</span>
-                </div>
-                <div class="vs-badge">VS</div>
-                <div class="player-badge black-player">
-                    <span class="player-icon">⚫</span>
-                    <span id="black-player-name">Black Player</span>
-                </div>
-            </div>
-        </header>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gambit • Chess</title>
+<link rel="preload" href="assets/offline.png" as="image">
+<link rel="stylesheet" href="chess_style.css">
+<link rel="stylesheet" href="assets/pieces.css">
+<body class="cg-wrap"><header><button id="brand" title="Home" aria-label="Gambit home"><strong><piece class="knight black"></piece>Gambit</strong></button><nav><button id="points" title="Rewards">0 XP</button><button id="view" title="Switch board view">3D</button><button id="theme" aria-label="Change board colors"><img alt="" src="assets/palette.svg"></button><button id="help"><img alt="" src="assets/circle-help.svg">How to play</button></nav></header>
+<dialog id="splash" class="striking" aria-labelledby="strikeTitle">
+  <div class="huntWrap">
+    <strong><piece class="knight black"></piece>Gambit</strong>
+    <div class="huntLayout">
+      <div class="huntCopy" id="challengeCopy">
+        <b class="overline">Chess warm-up</b>
+        <h1 id="huntTitle">Knight hunt</h1>
+        <p>Collect all three stars. Move two squares in one direction and one across.</p>
+        <div id="huntScore" aria-live="polite"></div>
+      </div>
+      <div class="filmTitle"><h1 id="strikeTitle">Gambit</h1><b>Chess Club</b></div>
+      <div class="warmBoard">
+      <canvas id="strike" width="800" height="800" aria-label="White pawn captures Black diagonally in a lightning strike"></canvas>
+      <div id="huntBoard" role="group" aria-label="Knight challenge"></div></div>
+    </div>
+    <div id="huntTip" role="status">Pick a marked square to jump.</div>
+    <div class="huntFoot">
+      <div><div id="loadText" role="status">Preparing your board…</div><div id="loadLine"></div></div>
+      <button id="enterClub" disabled>Enter club <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="assets/strike.js"></script>
+<script src="assets/hunt.js"></script>
 
-        <div class="game-layout">
-            <!-- Left Panel - Captured Pieces & Info -->
-            <div class="side-panel left-panel">
-                <div class="info-box">
-                    <h3>👥 Players</h3>
-                    <div class="player-stats">
-                        <div class="player-stat-card white-stat">
-                            <h4 id="white-name-display">White Player</h4>
-                            <p><strong>Wins:</strong> <span id="white-wins">0</span></p>
-                            <p><strong>Losses:</strong> <span id="white-losses">0</span></p>
-                            <p><strong>Games:</strong> <span id="white-games">0</span></p>
-                        </div>
-                        <div class="player-stat-card black-stat">
-                            <h4 id="black-name-display">Black Player</h4>
-                            <p><strong>Wins:</strong> <span id="black-wins">0</span></p>
-                            <p><strong>Losses:</strong> <span id="black-losses">0</span></p>
-                            <p><strong>Games:</strong> <span id="black-games">0</span></p>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="info-box">
-                    <h3>⚔ Captured Pieces</h3>
-                    <div class="captured-section">
-                        <h4>White Pieces</h4>
-                        <div id="captured-white" class="captured-pieces"></div>
-                    </div>
-                    <div class="captured-section">
-                        <h4>Black Pieces</h4>
-                        <div id="captured-black" class="captured-pieces"></div>
-                    </div>
-                </div>
-
-                <div class="info-box">
-                    <h3>📊 Game Stats</h3>
-                    <div class="stats">
-                        <p><strong>Turn:</strong> <span id="current-turn">White</span></p>
-                        <p><strong>Move Count:</strong> <span id="move-count">0</span></p>
-                        <p><strong>Last Move:</strong> <span id="last-move">-</span></p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Center - Chess Board -->
-            <div class="chess-container">
-                <div class="turn-indicator" id="turn-indicator">
-                    <span class="turn-icon">⚪</span>
-                    <span class="turn-text">White's Turn</span>
-                </div>
-
-                <div class="chessboard" id="chessboard">
-                    <!-- Board will be generated by JavaScript -->
-                </div>
-
-                <div class="board-labels">
-                    <div class="column-labels">
-                        <span>a</span><span>b</span><span>c</span><span>d</span>
-                        <span>e</span><span>f</span><span>g</span><span>h</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Panel - Move History & Controls -->
-            <div class="side-panel right-panel">
-                <div class="info-box">
-                    <h3>📜 Move History</h3>
-                    <div id="move-history" class="move-history">
-                        <p class="no-moves">No moves yet</p>
-                    </div>
-                </div>
-
-                <div class="controls">
-                    <button class="btn btn-primary" onclick="newGame()">
-                        🔄 New Game
-                    </button>
-                    <button class="btn btn-secondary" onclick="undoMove()">
-                        ↶ Undo Move
-                    </button>
-                    <button class="btn btn-success" onclick="getAIHint()">
-                        🤖 AI Hint
-                    </button>
-                    <button class="btn btn-info" onclick="showHelp()">
-                        ❓ Help
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Message Display -->
-        <div id="message" class="message"></div>
-
-        <!-- Help Modal -->
-        <div id="help-modal" class="modal">
-            <div class="modal-content">
-                <span class="close" onclick="closeHelp()">&times;</span>
-                <h2>♔ How to Play ♚</h2>
-                <div class="help-content">
-                    <h3>Basic Rules:</h3>
-                    <ul>
-                        <li>Click on a piece to select it</li>
-                        <li>Click on a valid square to move the piece</li>
-                        <li>White pieces are shown in blue, black pieces in red</li>
-                        <li>Valid moves will be highlighted when you select a piece</li>
-                    </ul>
-
-                    <h3>Piece Movements:</h3>
-                    <ul>
-                        <li><strong>♙ Pawn:</strong> Moves forward 1 square (2 on first move), captures diagonally</li>
-                        <li><strong>♘ Knight:</strong> Moves in L-shape (2+1 squares)</li>
-                        <li><strong>♗ Bishop:</strong> Moves diagonally any distance</li>
-                        <li><strong>♖ Rook:</strong> Moves horizontally/vertically any distance</li>
-                        <li><strong>♕ Queen:</strong> Moves in any direction any distance</li>
-                        <li><strong>♔ King:</strong> Moves one square in any direction</li>
-                    </ul>
-
-                    <h3>Special Rules:</h3>
-                    <ul>
-                        <li><strong>Castling:</strong> King moves 2 squares towards rook, rook jumps over (neither piece has moved, path is clear, king not in check)</li>
-                        <li><strong>En Passant:</strong> Pawn can capture adjacent opponent pawn that just moved 2 squares</li>
-                        <li><strong>Pawn Promotion:</strong> When pawn reaches opposite end, it becomes Queen, Rook, Bishop, or Knight</li>
-                        <li><strong>Check:</strong> King is under attack and must move to safety</li>
-                        <li><strong>Checkmate:</strong> King is in check with no legal moves - game over!</li>
-                        <li><strong>Stalemate:</strong> No legal moves but not in check - game is a draw</li>
-                    </ul>
-
-                    <h3>Controls:</h3>
-                    <ul>
-                        <li><strong>New Game:</strong> Start a fresh game</li>
-                        <li><strong>Undo Move:</strong> Take back the last move</li>
-                        <li><strong>🤖 AI Hint:</strong> Get an unbiased move suggestion for the current player</li>
-                        <li><strong>Help:</strong> Show this help dialog</li>
-                    </ul>
-
-                    <h3>AI Assistant:</h3>
-                    <ul>
-                        <li>The AI analyzes the board and suggests the best move</li>
-                        <li>Works for both White and Black players without bias</li>
-                        <li>Considers piece values, position, threats, and opportunities</li>
-                        <li>Highlighted squares show the suggested move (glowing blue)</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Pawn Promotion Modal -->
-        <div id="promotion-modal" class="modal">
-            <div class="modal-content promotion-modal-content">
-                <h2>♟️ Promote Your Pawn!</h2>
-                <p>Choose which piece your pawn becomes:</p>
-                <div id="promotion-pieces" class="promotion-pieces">
-                    <!-- Buttons will be generated by JavaScript -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Player Registration Modal -->
-        <div id="player-registration-modal" class="modal" style="display: block;">
-            <div class="modal-content player-registration-content">
-                <h2>👥 Welcome to Chess!</h2>
-                <p>Enter player names to begin</p>
-                <form id="player-registration-form" onsubmit="registerPlayers(event)">
-                    <div class="player-input-group">
-                        <label for="white-player-input">
-                            <span class="player-icon">⚪</span> White Player
-                        </label>
-                        <input type="text" id="white-player-input" placeholder="Enter white player name" required maxlength="20">
-                    </div>
-                    <div class="player-input-group">
-                        <label for="black-player-input">
-                            <span class="player-icon">⚫</span> Black Player
-                        </label>
-                        <input type="text" id="black-player-input" placeholder="Enter black player name" required maxlength="20">
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-large">
-                        🎮 Start Game
-                    </button>
-                    <button type="button" class="btn btn-secondary btn-large" onclick="loadPreviousPlayers()">
-                        📜 Load Previous Players
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>    <script src="chess_game.js"></script>
-</body>
+<div id="lobby" hidden>
+  <div class="feature">
+    <img id="clubArt" src="assets/club.png" alt="">
+    <div class="welcome"><b class="overline">Gambit chess club</b>
+    <h1>Your move.</h1>
+    <p id="welcomeText">Play a casual game against the computer.</p>
+    <button id="quick">Play now <span>→</span></button>
+    </div>
+  </div>
+  <div class="lobbyTitle"><h2>Choose a game</h2><button id="warmup">Knight hunt</button><button id="resume" hidden>Resume game →</button></div>
+  <div class="choices">
+    <button data-game="cpu"><img src="assets/bot.svg" alt=""><span>Tactical<small>Stockfish · Very hard</small></span></button>
+    <button data-game="local"><img src="assets/user-round.svg" alt=""><span>Local 1v1<small>One device · Optional clock</small></span></button>
+    <button data-game="online"><img src="assets/swords.svg" alt=""><span>Live 1v1<small>Find an opponent</small></span></button>
+    <button data-game="link"><img src="assets/repeat-2.svg" alt=""><span>Play by link<small>Share each move</small></span></button>
+  </div>
+  <button id="progressCard"><piece class="queen white"></piece><span id="levelInfo"></span><progress id="xpBar" max="100" aria-label="Level progress"></progress><span id="nextUnlock"></span><b>Rewards →</b></button>
+</div>
+<dialog id="cabinet" aria-labelledby="rewardTitle">
+  <form method="dialog"><button aria-label="Close rewards">×</button></form>
+  <b class="overline">Gambit chess club</b><h2 id="rewardTitle">Your rewards</h2>
+  <p id="summary"></p>
+  <p>Earn 20 XP for finishing a game, plus 30 for a win or 10 for a draw. Beat Tactical for another 50 XP.</p>
+  <h3>Board colors</h3><div id="skins"></div>
+  <h3>Achievements</h3><div id="badges"></div>
+  <p>Progress belongs to this browser. Local players share it. Games played by link don’t count.</p>
+</dialog>
+<main id="arena">
+<section>
+<div id="topPlayer"></div>
+<div class="stage"><div id="board" aria-label="Chessboard"></div></div>
+<div id="bottomPlayer"></div>
+</section>
+<aside><div class="intro"><label>Classic chess</label>
+<h1 id="status" aria-live="polite"></h1></div><article>
+<select id="mode" aria-label="Game mode">
+<option value="cpu">Tactical · Very hard</option>
+<option value="easy">Computer · Casual</option>
+<option value="online">Live 1v1 · Matchmaking</option>
+<option value="local">1v1 · Same device</option>
+<option value="link">Two players · Share moves</option>
+</select>
+<div id="live" hidden>
+<button id="match">Find opponent</button>
+<p id="matchInfo"></p>
+</div>
+<div id="timing" hidden>
+<select id="timeControl" aria-label="Time per player">
+<option value="0+0">Untimed</option>
+<option value="60+0">Bullet · 1 min</option>
+<option value="180+2">Blitz · 3 min + 2 s</option>
+<option value="300+0">Blitz · 5 min</option>
+<option value="600+0">Rapid · 10 min</option>
+<option value="900+10">Rapid · 15 min + 10 s</option>
+</select><button id="pause" hidden>Start</button>
+</div>
+<details><summary><img alt="" src="assets/user-round.svg"> Player names</summary><div id="names"><input id="white" aria-label="White player" placeholder="White"><input id="black" aria-label="Black player" placeholder="Black"></div></details>
+<button id="share" hidden>Copy position link for opponent</button>
+</article><div class="sheet"><h2><img alt="" src="assets/list-ordered.svg">Move history <output id="count"></output></h2><div id="history"></div>
+</div><div class="tools"><button id="undo"><img alt="" src="assets/undo-2.svg">Undo</button><button id="hint"><img alt="" src="assets/lightbulb.svg">Hint</button><button id="flip"><img alt="" src="assets/repeat-2.svg">Flip</button></div>
+<button id="earned" hidden aria-live="polite"></button><button id="reset"><img alt="" src="assets/plus.svg">New game</button>
+</aside>
+</main>
+<dialog id="promotion"><h2>Promote pawn</h2><form method="dialog"><button value="q">Queen</button><button value="r">Rook</button><button value="b">Bishop</button><button value="n">Knight</button></form></dialog>
+<dialog id="guide"><h2>How to play</h2>
+<p>Tactical uses Stockfish.js 19 Lite at full skill. Casual plays random legal moves. <a href="assets/stockfish-license.txt">GPLv3</a> · <a href="https://github.com/nmrugg/stockfish.js">Engine source</a></p><p>Select a piece and then a marked square. Rings show captures. Protect your king and trap the other king to win.</p>
+<p>For same-device 1v1, pick a clock before moving. Press Start to time White immediately or play the first move to start Black’s clock. The bonus is added after each move. Running out of time loses the game. New game unlocks the time settings.</p><p>Pawns advance one empty square, or two from home if both squares are clear. Capture one step diagonally. Immediately after an enemy pawn advances two squares beside yours, you can capture it on the square it crossed. Promote on the last rank.</p>
+<p>Knights jump in an L. Bishops move diagonally, rooks straight, queens either way. Kings step once. To castle, move the king two squares toward an unmoved rook. The king must be unmoved, the path clear and the king safe throughout.</p>
+<p>In Share moves, play one move and send the link. Your opponent opens it, replies on the board and sends a new link back. Anyone with a link can continue that position.</p><form method="dialog"><button>Close</button></form></dialog>
+<script src="assets/gsap.min.js"></script><script src="assets/engine.js"></script><script src="assets/game.js"></script>
 </html>
+
